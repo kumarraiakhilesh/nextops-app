@@ -149,3 +149,19 @@ http://<YOUR_AZURE_PUBLIC_IP>
 ```
 
 Your NextOps Industrial condition monitoring dashboard will load and connect to your live query service API.
+---
+
+## Automated deployment with GitHub Actions
+
+The repository-level workflow at `.github/workflows/deploy-dashboard.yml` builds the dashboard and deploys it to the Azure VM whenever changes to `nextops-dashboard/` are pushed to `main`. You can also start it manually from the **Actions** tab. The VM's Nginx document root must be `/var/www/html`, and the SSH user must be allowed to run `sudo` non-interactively to replace that directory.
+
+In **Settings > Secrets and variables > Actions**, add these repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `AZURE_VM_HOST` | VM public IP address or DNS name |
+| `AZURE_VM_USER` | SSH username |
+| `AZURE_VM_SSH_KEY` | Private SSH key for that user |
+| `AZURE_VM_KNOWN_HOSTS` | Verified `known_hosts` entry for the VM host |
+
+Optionally add the `VITE_API_BASE_URL` and `VITE_COPILOT_API_BASE_URL` repository variables to configure the service endpoints at build time. If unset, the application defaults in `src/config/api.ts` are used. The workflow pins the VM host key from `AZURE_VM_KNOWN_HOSTS`; obtain and verify that host key before saving it. Do not use an unverified `ssh-keyscan` result.
